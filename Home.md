@@ -1,0 +1,1 @@
+Platin Surround Hub X: open control notes (first version, the full pages follow).
