@@ -6,8 +6,9 @@ Everything here was found by watching what Platin's own app (*Platin Harmony*) s
 
 ## Pages
 - [[Control protocol]]: finding the Hub, the frame format on TCP port 50006, and the rules to stay safe.
-- [[Commands]]: power, inputs, sound modes, volume per input, lip sync, gains, levels, distances, test tone, crossovers, speaker EQ, speaker list and more.
+- [[Commands]]: power, inputs, sound modes, volume per input, lip sync, gains, levels, distances, test tone, crossovers, speaker EQ, speaker list, speaker layout and more.
 - [[Audio formats]]: what the Hub reports as incoming format, and what we saw with Dolby Atmos, DTS‑HD MA and Dolby Digital.
+- [[Port 7777]]: the encrypted channel, seen from outside: TLS 1.2 with client certificates, what travels on it, and why the real volume is there.
 - [[Firmware and limits]]: the firmware we tested on, what is not known, and what we deliberately did not touch.
 
 ## Tested on
@@ -21,7 +22,7 @@ Everything here was found by watching what Platin's own app (*Platin Harmony*) s
 Other firmware versions or hubs (Surround Hub, Stereo Hub HT) may differ. If you try something on yours, please open an issue in the repository and tell us what happened.
 
 ## What we did **not** use
-- The **encrypted channel (port 7777)**. It needs the certificate that ships inside Platin's app. We did not extract or use it.
+- The **encrypted channel (port 7777)**. It needs a client certificate signed by Libre Wireless, which ships inside Platin's app. We did not extract or use it; we only looked at it from outside (see [[Port 7777]]).
 - No port scans, no guessed commands. Every frame here was first seen coming from Platin's app.
 
 ## Disclaimer

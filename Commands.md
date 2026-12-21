@@ -10,7 +10,12 @@ Frames are written as **payload only** (class, code, data). Add length and check
 | Read | `02 0d` | `02 0e <0/1>` |
 | Off / on | `02 0f 00` / `02 0f 01` | `02 0e …` at once |
 
-The Hub also turns on and off with the TV or projector through HDMI‑CEC. Google Home did not notice that it was off, and its own "on" did not wake it.
+HDMI‑CEC with a projector on the HDMI output (tested on one setup):
+- Turning the Hub **on** with `02 0f 01` also turns the **projector on**.
+- Turning the projector **off** with its own remote turns the **Hub off** within about a second.
+- Turning the Hub **off** with `02 0f 00` does **not** turn the projector off.
+
+So "Hub on" means the projector is on, but "Hub off" says nothing about the projector. Google Home did not notice that the Hub was off, and its own "on" did not wake it.
 
 ## Inputs ✅
 | | Payload |
@@ -40,7 +45,8 @@ Read `02 92`. Set `02 91 <mode>`. The Hub answers `02 92 <mode>` at once and sen
 - `<free>`: `01` free (the remote keeps working: **use this**), `00` locked (the app says "Volume is locked on this input").
 - `<vol>`: 0–100. `00` works as mute.
 - Platin Harmony's slider follows the new value.
-- **Reading is unreliable**: `02 7d 00 3a 01 <ix>` returns the last value written this way, not the real volume after using the remote. We found no way to read the real volume.
+- **Reading is unreliable**: `02 7d 00 3a 01 <ix>` returns the last value written this way, not the real volume after using the remote.
+- Volume up/down and mute **with the Hub's remote produce nothing on port 50006 and no UPnP event**: `RenderingControl` events always say `Volume 0`, `VolumeDB -15360`. The real volume only travels on the encrypted [[Port 7777]], so it cannot be read from the open side.
 - UPnP `RenderingControl` `SetVolume` returns 200 but changes nothing on eARC, and `GetVolume` stays fixed. Google Cast reports a fixed 78 %. Volume changes sent from Google Home to a projector over HDMI‑CEC did not reach the Hub.
 
 ## Fine settings ✅
@@ -73,9 +79,23 @@ Read `02 92`. Set `02 91 <mode>`. The Hub answers `02 92 <mode>` at once and sen
 | Paired speakers | `02 7d 00 17 00` | One frame each: `02 7e 02 17 <len> <no> <channel> <MAC, 5 bytes> <version, 03 d0 = 208.3> <name len> <name>`; ends with `02 7e 02 00 00` |
 | Move a speaker to a channel | `02 7f 01 20 02 <no> <channel>` | **Does not swap**: the speaker already on that channel stays there and the old place is left empty, so send both moves. No answer; the list does not answer for about 5 s |
 | Tone by list number 📷 | `02 85 00 <no> <1/0>` | Sent by the app while dragging |
-| Layout 👁 | `02 7d 00 37` | Answered `02 7f 02 37 01 0b` with 5.1 (11th of the app's list, counting from 0). We don't know how to change it |
+| Layout ✅ | Read `02 7d 00 37`, write `02 7f 01 37 01 <n>` | Answer `02 7f 02 37 01 <n>`, followed by the `08 08` EQ JSON with the new channels. See the table below |
 
 The list says which speakers are **paired**, not which are switched on: it is the same with the Hub in standby. Maximum is 8 channels (7.1 or 5.1.2).
+
+### Speaker layouts
+`<n>` is the position in Platin Harmony's list, counting from 0:
+
+| n | Layout | n | Layout | n | Layout | n | Layout |
+|---|---|---|---|---|---|---|---|
+| `00` | 2.0 | `04` | 3.0.2 | `08` | 4.0.2 | `0c` | 5.0.2 |
+| `01` | 2.1 | `05` | 3.1.2 | `09` | 4.1.2 | `0d` | 5.1.2 |
+| `02` | 3.0 | `06` | 4.0 | `0a` | 5.0 | `0e` | 7.0 |
+| `03` | 3.1 | `07` | 4.1 | `0b` | 5.1 | `0f` | 7.1 |
+
+- Tested: 5.1 → 5.1.2 (`0d`) from Platin Harmony and back to 5.1 (`0b`) from our side. Harmony followed at once, and speakers, crossovers, volumes per input and EQ curves were identical before and after.
+- Height channels in 5.1.2: **14 and 15** (EQ curves 10 and 9). The 7.x rear channels were not checked.
+- Only `0b` and `0d` were written; the other values follow the list order.
 
 ## Speaker EQ ✅
 | | Payload | Notes |

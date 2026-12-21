@@ -7,14 +7,14 @@
 - Updates seem to go through the encrypted 7777 channel, not 50006 (from `aiolibresync`, on another hub).
 
 ## Not known
-- How to change the speaker layout (`02 7d 00 37` only read) and the channel numbers for rear centre and height speakers.
-- How to read the real volume after using the remote.
+- The channel numbers for the 7.x rear speakers (heights in 5.1.2 are 14 and 15; see [[Commands#speaker-layouts]]).
+- How to read the real volume after using the remote: it only travels on [[Port 7777]].
 - Whether the remote respects the max volume setting.
 - Whether the speaker list changes when one speaker is unplugged.
 - Whether the frequency lock really keeps crossovers when pairing again.
 
 ## Left alone on purpose
-- **Port 7777** (encrypted, needs the certificate from Platin's app). The official Home Assistant `libresync` integration works with the Platin Stereo Hub, but says LS10 hubs reject its connection on 7777.
+- **Port 7777** (encrypted, needs a client certificate signed by Libre Wireless; see [[Port 7777]]). The official Home Assistant `libresync` integration works with the Platin Stereo Hub, but says LS10 hubs reject its connection on 7777.
 - `08 02` (EQ settings of other hubs): can overwrite settings.
 - Room EQ measurement (needs Platin's iPhone app), firmware updates, pairing and factory reset: use Platin Harmony.
 
